@@ -109,6 +109,21 @@ def test_validate_rejects_surrounding_whitespace(klass: type[T], value: str) -> 
 
 
 @pytest.mark.parametrize(
+    ("klass", "value"),
+    [
+        (IsoWeek, "2024-W1\uff12"),
+        (IsoWeekDate, "202\u0664-W12-1"),
+    ],
+)
+def test_validate_rejects_non_ascii_digits(klass: type[T], value: str) -> None:
+    """Mixed digit sets break the chronological ordering of week strings."""
+    with pytest.raises(ValueError, match="Invalid isoweek date format"):
+        klass(value)
+    with pytest.raises(ValueError, match="Invalid isoweek date format"):
+        klass.from_compact(value.replace("-", ""))
+
+
+@pytest.mark.parametrize(
     ("klass", "_date", "expected"),
     [
         (IsoWeek, date(1, 1, 1), "0001-W01"),
